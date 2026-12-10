@@ -11,7 +11,8 @@
   },
   "mappings": {
     "/scripts": "./scripts",
-    "wp-content/plugins/wc-easycredit": "./src/wc-easycredit"
+    "wp-content/plugins/wc-easycredit": "./src/wc-easycredit",
+    "wp-content/mu-plugins": "./tests/mu-plugins"
   },
   "testsEnvironment": false
 }

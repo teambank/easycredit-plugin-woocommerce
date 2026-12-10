@@ -413,8 +413,18 @@ class Plugin
 
         try {
             try {
+                // A previous transaction's interest would be added to the cart again
+                // and end up in the amount of the new transaction.
+                $this->integration->checkout()->clear();
                 $this->integration->storage()
                     ->set('express', true);
+
+                // The stored cart totals still contain the fees of the payment method
+                // chosen before, e.g. a prepayment discount. Without recalculating,
+                // the transaction is authorized for that amount and expires on return.
+                if (WC()->cart) {
+                    WC()->cart->calculate_totals();
+                }
 
                 $quote = $this->integration->quote_builder()->build();
 
