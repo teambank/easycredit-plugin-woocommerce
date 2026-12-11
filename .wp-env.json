@@ -7,11 +7,14 @@
   "config": {
     "WP_DEBUG": true,
     "WP_DEBUG_LOG": true,
-    "WP_DEBUG_DISPLAY": false
+    "WP_DEBUG_DISPLAY": false,
+    "WP_MEMORY_LIMIT": "256M",
+    "WP_MAX_MEMORY_LIMIT": "512M"
   },
   "mappings": {
     "/scripts": "./scripts",
-    "wp-content/plugins/wc-easycredit": "./src/wc-easycredit"
+    "wp-content/plugins/wc-easycredit": "./src/wc-easycredit",
+    "wp-content/mu-plugins": "./tests/mu-plugins"
   },
   "testsEnvironment": false
 }
