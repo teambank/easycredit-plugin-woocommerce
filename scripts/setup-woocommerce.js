@@ -46,7 +46,13 @@ try {
 	run(
 		`wp plugin install woocommerce --version=${VERSION} --activate --force`
 	);
+	// WooCommerce redirects to its setup wizard on the first admin load after activation.
+	// WP-CLI loads the admin context for plugin commands, so that redirect ends the next
+	// command with exit code 0 before it does anything.
+	run("wp transient delete _wc_activation_redirect");
 	run("wp plugin activate wc-easycredit");
+	// Fails if the plugin did not end up active.
+	run("wp plugin is-active wc-easycredit");
 
 	run('wp option update woocommerce_easycredit_ratenkauf_settings \'{"enabled":"yes"}\' --format=json');
 	run('wp option update woocommerce_easycredit_rechnung_settings \'{"enabled":"yes"}\' --format=json');
