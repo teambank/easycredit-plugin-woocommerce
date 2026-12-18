@@ -10,18 +10,18 @@
  * License URI:     https://opensource.org/licenses/MIT
  * Text Domain:     wc-easycredit
  * Domain Path:     /languages
- * Version:         3.1.7
+ * Version:         3.1.8
  * Requires Plugins: woocommerce
  * Requires at least: 4.4
  * Tested up to: 7.1
  * WC requires at least: 3.0.0
- * WC tested up to: 11.3.0
+ * WC tested up to: 11.4.1
  *
  */
 
 defined('ABSPATH') or exit;
 
-define('WC_EASYCREDIT_VERSION', '3.1.7');
+define('WC_EASYCREDIT_VERSION', '3.1.8');
 define('WC_EASYCREDIT_ID', 'easycredit');
 
 use Netzkollektiv\EasyCredit\Plugin;

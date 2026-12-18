@@ -1,3 +1,11 @@
+= 3.1.8 =
+
+- Express-Checkout: der Warenkorb wird vor dem Start neu berechnet, damit kein Rabatt einer vorher gewählten Zahlungsart (z. B. Vorkasse-Skonto) im Betrag bleibt
+- der Zahlungsvorgang geht nach der Rückkehr von easyCredit nicht mehr verloren, wenn im Blocks-Checkout direkt nach der Wahl von easyCredit bestellt wird
+- die Adressprüfung im klassischen Checkout verwendet die REST-URL von WordPress und funktioniert damit auch, wenn die REST-API nicht unter /wp-json/ liegt
+- fehlt das Lieferland, wird das Land der Rechnungsadresse an easyCredit übergeben
+- Kompatibilität aktualisiert: getestet bis WordPress 7.2 und WooCommerce 11.4.1
+
 = 3.1.7 =
 
 - eine ungültige Rechnungs-E-Mail-Adresse im Checkout führt nicht mehr zu einem Fatal Error
