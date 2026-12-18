@@ -23,8 +23,25 @@ if ( $count > 0 ) {
 		)
 	);
 	echo 'updated';
-} elseif ( false !== strpos( $content, '"checkbox":true' ) ) {
+} elseif ( false !== strpos( $content, '"checkbox":true' ) || false !== strpos( $content, '"termsCheckbox":true' ) ) {
 	echo 'already_enabled';
+} elseif ( preg_match( '#<!-- wp:woocommerce/checkout-actions-block(?:\\s+(\\{[^}]*\\}))? -->#', $content, $match ) ) {
+	// WooCommerce 11.4+ shows the terms in the place order block instead of a separate terms block.
+	$attributes                  = isset( $match[1] ) ? (array) json_decode( $match[1], true ) : array();
+	$attributes['showTerms']     = true;
+	$attributes['termsCheckbox'] = true;
+	$new_content = str_replace(
+		$match[0],
+		'<!-- wp:woocommerce/checkout-actions-block ' . wp_json_encode( $attributes ) . ' -->',
+		$content
+	);
+	wp_update_post(
+		array(
+			'ID'           => $checkout_id,
+			'post_content' => $new_content,
+		)
+	);
+	echo 'updated_actions_block';
 } else {
 	echo 'terms_block_not_found';
 }

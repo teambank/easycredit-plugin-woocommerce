@@ -42,6 +42,7 @@ const WORDPRESS_STUB_PHPSTAN_CEILING = "6.9.4";
 
 const WOOCOMMERCE_STUB_CEILINGS = {
 	"11.2": "11.2.0",
+	"11.4": "11.3.1",
 };
 
 function resolveWordPressStubVersion(wordpressVersion) {

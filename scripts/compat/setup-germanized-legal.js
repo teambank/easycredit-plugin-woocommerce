@@ -41,10 +41,15 @@ function wc_easycredit_ensure_gzd_checkout_checkboxes_block() {
 		return 'replaced_terms_block';
 	}
 
-	$actions_pattern = '#(<!-- wp:woocommerce/checkout-actions-block -->)#';
-	$new_content     = preg_replace( $actions_pattern, $germanized_block . "\\n\\n$1", $content, 1, $count );
+	// WooCommerce 11.4+ has no separate terms block and shows the terms in the place order block.
+	if ( preg_match( '#<!-- wp:woocommerce/checkout-actions-block(?:\\s+(\\{[^}]*\\}))? -->#', $content, $match ) ) {
+		$attributes = isset( $match[1] ) ? (array) json_decode( $match[1], true ) : array();
+		if ( array_key_exists( 'showTerms', $attributes ) ) {
+			$attributes['showTerms'] = false;
+		}
+		$actions_tag = '<!-- wp:woocommerce/checkout-actions-block' . ( $attributes ? ' ' . wp_json_encode( $attributes ) : '' ) . ' -->';
+		$new_content = str_replace( $match[0], $germanized_block . "\\n\\n" . $actions_tag, $content );
 
-	if ( $count > 0 ) {
 		wp_update_post(
 			array(
 				'ID'           => $checkout_id,
