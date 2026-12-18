@@ -413,8 +413,18 @@ class Plugin
 
         try {
             try {
+                // A previous transaction's interest would be added to the cart again
+                // and end up in the amount of the new transaction.
+                $this->integration->checkout()->clear();
                 $this->integration->storage()
                     ->set('express', true);
+
+                // The stored cart totals still contain the fees of the payment method
+                // chosen before, e.g. a prepayment discount. Without recalculating,
+                // the transaction is authorized for that amount and expires on return.
+                if (WC()->cart) {
+                    WC()->cart->calculate_totals();
+                }
 
                 $quote = $this->integration->quote_builder()->build();
 
@@ -583,9 +593,12 @@ class Plugin
             'wc_easycredit_js',
             $this->plugin_url . 'modules/frontend/build/index.js',
             ['jquery'],
-            '2.1',
+            WC_EASYCREDIT_VERSION,
             true
         );
+        wp_localize_script('wc_easycredit_js', 'wcEasycreditCheckout', [
+            'validationUrl' => rest_url('easycredit/v1/checkout-validation'),
+        ]);
         wp_enqueue_style(
             'wc_easycredit_css',
             $this->plugin_url . 'modules/frontend/build/styles.css'

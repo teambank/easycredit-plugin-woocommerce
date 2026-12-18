@@ -92,9 +92,21 @@ const applyValidationResponse = (
 	});
 };
 
+const checkoutValidationUrl = (): string => {
+	const config = (
+		window as Window & { wcEasycreditCheckout?: { validationUrl?: string } }
+	).wcEasycreditCheckout;
+
+	if (config?.validationUrl) {
+		return config.validationUrl;
+	}
+
+	return "/wp-json/easycredit/v1/checkout-validation";
+};
+
 const fetchCheckoutValidation = async (form: HTMLFormElement) => {
 	const { billing, shipping } = collectCheckoutAddresses(form);
-	const response = await fetch("/wp-json/easycredit/v1/checkout-validation", {
+	const response = await fetch(checkoutValidationUrl(), {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",

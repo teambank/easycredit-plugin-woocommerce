@@ -106,6 +106,15 @@ class QuoteBuilder extends TransactionBuilderAbstract
             }
         }
 
+        // easyCredit rejects an empty shipping country. Keep a stored shipping country.
+        $country = isset($address['country']) ? trim((string) $address['country']) : '';
+        if ($country === '' && WC()->customer) {
+            $billingCountry = trim((string) WC()->customer->get_billing_country());
+            if ($billingCountry !== '') {
+                $address['country'] = $billingCountry;
+            }
+        }
+
         return $this->addressBuilder
             ->setAddress(new ShippingAddress(null))
             ->build($address);

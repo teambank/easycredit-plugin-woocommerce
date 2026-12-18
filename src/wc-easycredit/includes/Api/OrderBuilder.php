@@ -92,6 +92,14 @@ class OrderBuilder extends TransactionBuilderAbstract
             }
         }
 
+        // easyCredit rejects an empty shipping country. Keep a stored shipping country.
+        if ($this->addressField($address, 'country') === '') {
+            $billingCountry = $this->addressField($this->order->get_address('billing'), 'country');
+            if ($billingCountry !== '') {
+                $address['country'] = $billingCountry;
+            }
+        }
+
         return $this->addressBuilder
             ->setAddress(new ShippingAddress(null))
             ->build($address);

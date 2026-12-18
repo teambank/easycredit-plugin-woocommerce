@@ -97,6 +97,37 @@ test.describe("go through @express blocks checkout @installment", () => {
 	});
 });
 
+test.describe("@express checkout after a payment-method-dependent discount @installment", () => {
+	test("blocksExpressCheckoutAfterPrepaymentDiscount", async ({ page, baseURL }) => {
+		// tests/mu-plugins/easycredit-e2e-prepayment-discount.php gives 2 % off while prepayment
+		// (or no method) is chosen. The express start has to use the amount without that discount.
+		await page.context().addCookies([
+			{ name: "easycredit_e2e_prepayment_discount", value: "1", url: baseURL },
+		]);
+
+		// Expensive enough to stay above the installment minimum after the discount.
+		await goToProduct(page, "above5000");
+		await page.getByRole("button", { name: addToCartButtonName }).first().click();
+
+		await goToCart(page);
+		await expect(page.getByText("Vorkasse-Rabatt")).toBeVisible();
+
+		await startExpress({ page, paymentType: PaymentTypes.INSTALLMENT });
+
+		await goThroughPaymentPage({
+			page: page,
+			paymentType: PaymentTypes.INSTALLMENT,
+			express: true,
+		});
+
+		await expect(page.getByText("Vorkasse-Rabatt")).toHaveCount(0);
+		await confirmOrder({
+			page: page,
+			paymentType: PaymentTypes.INSTALLMENT,
+		});
+	});
+});
+
 test.describe("go through @express blocks checkout @bill", () => {
 	test("blocksExpressCheckoutBill", async ({ page }) => {
 		await goToProduct(page);
