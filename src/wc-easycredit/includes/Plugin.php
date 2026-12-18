@@ -15,6 +15,7 @@ class Plugin
     const META_KEY_TRANSACTION_ID = 'easycredit-transaction-id';
     const META_KEY_INTEREST_AMOUNT = 'easycredit-interest-amount';
     const META_KEY_TOKEN = 'easycredit-token';
+    const META_KEY_STORAGE_BACKUP = '_easycredit_storage_backup';
 
     public $id;
 
@@ -456,6 +457,10 @@ class Plugin
     {
         try {
             $checkout = $this->integration->checkout();
+
+            if (!$checkout->isInitialized()) {
+                Gateway\GatewayAbstract::restore_storage_from_pending_order($this->integration);
+            }
 
             if (!$checkout->isInitialized()) {
                 throw new \Exception(__('Transaction not initialized', 'wc-easycredit'));

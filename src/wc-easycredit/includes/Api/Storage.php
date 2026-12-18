@@ -53,6 +53,26 @@ class Storage implements \Teambank\EasyCreditApiV3\Integration\StorageInterface
         }
     }
 
+    public function all(): array
+    {
+        if (!$this->session) {
+            return [];
+        }
+        $data = $this->session->get($this->key);
+        return \is_array($data) ? $data : [];
+    }
+
+    public function restore(array $data): self
+    {
+        if (!$this->session) {
+            return $this;
+        }
+
+        $this->logger->info('storage::restore token = ' . ($data['token'] ?? ''));
+        $this->session->set($this->key, $data);
+        return $this;
+    }
+
     public function clear(): self
     {
         if (!$this->session) {
