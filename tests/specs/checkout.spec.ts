@@ -23,6 +23,7 @@ import {
 } from "../helpers/common";
 import { PaymentTypes } from "../helpers/types";
 import { setProductStock, isWpEnvCliAvailable, WP_ENV_CLI_SKIP_REASON } from "../api/woocommerce-api";
+import { waitForPaymentRedirect } from "../api/payment-api";
 
 const LAST_STOCK_SKU = "lastone";
 
@@ -41,6 +42,44 @@ test.describe("go through blocks checkout @installment", () => {
 			page: page,
 			paymentType: PaymentTypes.INSTALLMENT,
 		});
+
+		await goThroughPaymentPage({
+			page: page,
+			paymentType: PaymentTypes.INSTALLMENT,
+		});
+		await confirmOrder({
+			page: page,
+			paymentType: PaymentTypes.INSTALLMENT,
+		});
+	});
+});
+
+test.describe("blocks checkout after the session lost the token @installment", () => {
+	test("blocksCheckoutInstallmentsWithLostSessionToken", async ({ page, baseURL }) => {
+		await goToProduct(page);
+
+		await addCurrentProductToCart(page);
+
+		await fillBlocksCheckout(page);
+
+		await selectAndProceed({
+			page: page,
+			paymentType: PaymentTypes.INSTALLMENT,
+		});
+
+		await waitForPaymentRedirect(page);
+
+		// A background push of the blocks checkout can overlap the order request and save a session
+		// copy from before the payment was started (tests/mu-plugins/easycredit-e2e-lose-session-token.php).
+		// The return from the payment page has to restore the token from the order.
+		await page.context().addCookies([
+			{ name: "easycredit_e2e_lose_session_token", value: "1", url: baseURL },
+		]);
+		const response = await page.request.post(
+			new URL("/?wc-ajax=easycredit_e2e_lose_session_token", baseURL).toString(),
+		);
+		expect(response.status()).toBe(200);
+		expect((await response.json()).data).toEqual({ had_token: true });
 
 		await goThroughPaymentPage({
 			page: page,

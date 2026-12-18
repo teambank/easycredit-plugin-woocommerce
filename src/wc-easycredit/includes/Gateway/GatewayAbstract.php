@@ -363,6 +363,7 @@ abstract class GatewayAbstract extends \WC_Payment_Gateway
             throw new \Exception(__('Could not initialize easycredit payment', 'wc-easycredit'));
         }
 
+        $this->backup_storage_on_order($order);
         $this->persist_draft_order_before_redirect((int) $order_id);
 
         $paymentPageUrl = $checkout->getRedirectUrl();
@@ -406,6 +407,7 @@ abstract class GatewayAbstract extends \WC_Payment_Gateway
         $order->add_meta_data(Plugin::META_KEY_TOKEN, $storage->get('token'), true);
         $order->add_meta_data(Plugin::META_KEY_INTEREST_AMOUNT, $storage->get('interest_amount'), true);
         $order->add_meta_data(Plugin::META_KEY_TRANSACTION_ID, $storage->get('transaction_id'), true);
+        $order->delete_meta_data(Plugin::META_KEY_STORAGE_BACKUP);
         $order->save();
 
         WC()->cart->empty_cart();
@@ -414,6 +416,51 @@ abstract class GatewayAbstract extends \WC_Payment_Gateway
         $this->remove_interest_after_payment($order);
 
         ob_end_clean();
+
+        return true;
+    }
+
+    /**
+     * Keep a copy of the easyCredit storage on the order until the payment is completed.
+     *
+     * The blocks checkout pushes changes of the payment method in the background
+     * (PUT /wc/store/v1/checkout?__experimental_calc_totals=true). If such a push runs
+     * while the order request starts the payment, it loads the session before the token
+     * is stored and saves it afterwards, so the token is lost when the customer returns.
+     */
+    protected function backup_storage_on_order(\WC_Order $order): void
+    {
+        $order->update_meta_data(Plugin::META_KEY_STORAGE_BACKUP, $this->integration->storage()->all());
+        $order->save_meta_data();
+    }
+
+    /**
+     * Restore the easyCredit storage from the pending order of this session
+     * if a concurrent request dropped the token (see backup_storage_on_order).
+     */
+    public static function restore_storage_from_pending_order(Integration $integration): bool
+    {
+        $storage = $integration->storage();
+        if (!empty($storage->get('token'))) {
+            return false;
+        }
+
+        $order_id = self::get_pending_order_id();
+        $order = $order_id ? wc_get_order($order_id) : null;
+        if (!$order || strpos((string) $order->get_payment_method(), 'easycredit_') !== 0) {
+            return false;
+        }
+
+        $backup = $order->get_meta(Plugin::META_KEY_STORAGE_BACKUP);
+        if (!\is_array($backup) || empty($backup['token'])) {
+            return false;
+        }
+
+        $integration->logger()->warning(sprintf(
+            'Restoring the easyCredit storage from order %d, the session lost the token',
+            $order->get_id()
+        ));
+        $storage->restore($backup);
 
         return true;
     }
